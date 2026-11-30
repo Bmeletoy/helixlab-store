@@ -1,6 +1,17 @@
 import ProductCard from './components/ProductCard.jsx'
+import { useEffect, useState } from 'react';
 
-function Heading() {
+
+function App() {
+  const [products, setProducts] = useState([]);
+    useEffect(() => {
+    async function fetchProducts () {
+      const response = await fetch('/api/v1/products');
+      const data = await response.json();
+      setProducts(data);
+    }
+      fetchProducts();
+    }, []);
   return(
     <main className="p-6">
       <header>
@@ -10,16 +21,14 @@ function Heading() {
         </p>
      </header>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-1">
-        <ProductCard name="TP53 Human Antibody" gene="TP53"
-          type="Antibody" price={329} />
-        <ProductCard name="BRCA1 cDNA Clone" gene="BRCA1"	
-          type="cDNA Clone"	price={450} />
-        <ProductCard name="EGFR Recombinant Protein"	gene="EGFR"
-        	type="Protein"	price={289} />    
+          {products.map((product) => (
+            <ProductCard key={product.id} name={product.name}
+            gene={product.gene} type={product.type} price={product.price} />
+          ))}  
       </div>
     </main>
    
   );
 }
 
-export default Heading;
+export default App;
